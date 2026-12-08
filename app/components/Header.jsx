@@ -1,13 +1,13 @@
 "use client"
-import { Button, FileInput, Indicator, Modal, NativeSelect, NumberInput, Textarea, TextInput } from '@mantine/core'
-import { AddCircleOutline, HomeOutlined, LoginOutlined, PersonOutline, SearchOutlined,  ShoppingCartOutlined, UploadFileOutlined } from '@mui/icons-material'
+import { Indicator, Modal, TextInput } from '@mantine/core'
+import { AddCircleOutline, HomeOutlined, LoginOutlined, PersonOutline, SearchOutlined,  ShoppingCartOutlined } from '@mui/icons-material'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useContext, useEffect} from 'react'
-import { CartContext } from '../hooks/CartContext'
+import React, { useContext} from 'react'
+import { useCart } from '../hooks/CartContext'
 import { useDisclosure } from '@mantine/hooks'
-import { categories } from '../lib/dummy/data'
+
 import { AuthContext } from '../hooks/AuthContext'
 import SortFilter from "./SortFilter"
 import Login from '../(auth)/login/page'
@@ -17,15 +17,8 @@ const Header = () => {
     const pathname = usePathname();
     const [opened,{open,close}] = useDisclosure();
     const authPaths = ["/login","/signup"];
-    const {cartItems, setCartItems} = useContext(CartContext);
+    const {count} = useCart();
     const productPages = ["/","/search"];
-    useEffect(() => {
-      const cart = localStorage.getItem("cart");
-      if(cart){
-        setCartItems(cart);
-      }
-    },[])
-   
     if(!authPaths.includes(pathname))
   return (
 <div className='z-50 top-0 fixed bg-white'>
@@ -41,7 +34,7 @@ const Header = () => {
         <div className='lg:hidden'><SearchOutlined/><p>Search</p></div>
         <div onClick={open}><AddCircleOutline/><p>Sell</p></div>
         <Link href="/cart">
-            <Indicator size={20} label={cartItems}>
+            <Indicator size={20} label={count}>
                 <ShoppingCartOutlined/>
             </Indicator><p>Cart</p>
         </Link>
@@ -59,15 +52,8 @@ const Header = () => {
       </div>
       
       <Modal opened={opened} onClose={close} title={<p className='text-xl font-bold'>{isLoggedIn ? "Sell Products" : "Login"}</p>}>
-        {isLoggedIn ?<form className='space-y-3'>
-          <TextInput name="title" label="Title"/>
-          <NumberInput leftSection={<p className='text-lg font-bold'>R</p>} name='price' label="Price"/>
-          <NativeSelect name="category" data={categories} label="Category"/>
-          <FileInput placeholder="No files selected" leftSection={<UploadFileOutlined/>} name="images" accept='image/jpeg,image/png,image' multiple label="Upload Images"/>
-          <Textarea label="Description" placeholder='Describe your product'/>
-          <Button>Publish product</Button>
-        </form> :
-        <Login pathname={pathname}/>
+        {isLoggedIn ? <p className="p-3">This is a sample catalog. Publishing listings is not available yet.</p> :
+        <Login/>
 }
       </Modal>
       </>}

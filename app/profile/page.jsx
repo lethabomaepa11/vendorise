@@ -2,47 +2,35 @@
 import {  Divider, Tabs, TabsList, TabsPanel, TabsTab } from '@mantine/core'
 import {  ChevronRightOutlined, PersonOutlineOutlined, ProductionQuantityLimitsOutlined, ShoppingCartCheckoutOutlined, WalletSharp } from '@mui/icons-material'
 import Link from 'next/link'
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useSyncExternalStore } from 'react'
 import { AuthContext } from '../hooks/AuthContext'
 import { useRouter } from 'next/navigation'
 
+const validTabs = new Set(["account", "wallet", "orders", "products"]);
+function subscribeToTab(onChange) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+function currentTab() {
+  const hash = window.location.hash.slice(1);
+  if (validTabs.has(hash)) return hash;
+  try {
+    const saved = localStorage.getItem("prfl_tab");
+    if (validTabs.has(saved)) return saved;
+  } catch {}
+  return "account";
+}
+function setTab(tab) {
+  try { localStorage.setItem("prfl_tab", tab); } catch {}
+}
 const Profile = () => {
   const array = [];
   for(let x = 0; x < 20;x++){
     array.push(x);
   }
-  const [hash,setHash] = useState("account");
+  const hash = useSyncExternalStore(subscribeToTab, currentTab, () => "account");
   const {setIsLoggedIn} = useContext(AuthContext);
   const router = useRouter();
-  const setTab = (page) => {
-    if(page){
-      setHash(page)
-      localStorage.setItem("prfl_tab",page)
-    }
-    else{
-      const tab = localStorage.getItem("prfl_tab");
-      if(tab){
-        setHash(tab);
-        location.hash = tab;
-      }
-    }
-    
-    
-  }
-  useEffect( () => {
-    setTab();//set the tab after load
-    const handleStateChange = () => {
-      const tab = location.hash.substring(1);
-      setTab(tab);
-      localStorage.setItem("prfl_tab",tab);   
-    }
-    window.addEventListener("popstate",handleStateChange);
-
-    return () => {
-      removeEventListener("popstate",handleStateChange)
-    }
-
-  },[])
   const handleLogout = () => {
     setIsLoggedIn(false);
     router.replace("/login");
@@ -58,15 +46,15 @@ const Profile = () => {
         Have notifications to show when my product is requested
 
       </p>
-      <h1 className='text-xl font-semibold'>Lethabo Maepa</h1>
-      <p className='text-sm text-gray-500'>lethabomaepa11@gmail.com</p>
+      <h1 className='text-xl font-semibold'>Demo buyer</h1>
+      <p className='text-sm text-gray-500'>buyer@example.invalid</p>
       <div className='flex flex-col lg:justify-around lg:flex-row  gap-2 items-start'>
         <Tabs variant="default" defaultValue={hash} value={hash}>
           <TabsList>
-            <TabsTab component={Link} href="#account" onClick={() => setTab("account")} value='account' leftSection={<PersonOutlineOutlined/>}>My Account</TabsTab>
-            <TabsTab component={Link} href="#wallet" onClick={() => setTab("wallet")} value='wallet' leftSection={<WalletSharp/>}>My Wallet</TabsTab>
-            <TabsTab component={Link} href="#orders" onClick={() => setTab("orders")} value='orders' leftSection={<ShoppingCartCheckoutOutlined/>}>My Orders</TabsTab>
-            <TabsTab component={Link} href="#products" onClick={() => setTab("products")} value='products' leftSection={<ProductionQuantityLimitsOutlined/>}>My Products</TabsTab>
+            <TabsTab component="a" href="#account" onClick={() => setTab("account")} value='account' leftSection={<PersonOutlineOutlined/>}>My Account</TabsTab>
+            <TabsTab component="a" href="#wallet" onClick={() => setTab("wallet")} value='wallet' leftSection={<WalletSharp/>}>My Wallet</TabsTab>
+            <TabsTab component="a" href="#orders" onClick={() => setTab("orders")} value='orders' leftSection={<ShoppingCartCheckoutOutlined/>}>My Orders</TabsTab>
+            <TabsTab component="a" href="#products" onClick={() => setTab("products")} value='products' leftSection={<ProductionQuantityLimitsOutlined/>}>My Products</TabsTab>
           </TabsList>
           <TabsPanel value='account'>
             <div className='flex flex-col w-full  p-3  border rounded-lg lg:max-h-screen'>
@@ -74,7 +62,7 @@ const Profile = () => {
               <Divider/>
               <Link href="#" className='flex justify-between p-3'><p>Update Password</p><ChevronRightOutlined/></Link>
               <Divider/>
-              <Link href="/" onClick={() => handleLogout()} className='flex justify-between p-3'><p>Logout</p><ChevronRightOutlined/></Link>
+              <button type="button" onClick={handleLogout} className="flex w-full justify-between p-3"><span>Logout</span><ChevronRightOutlined/></button>
               <Divider/>
             </div>
           </TabsPanel>
