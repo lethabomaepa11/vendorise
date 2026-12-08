@@ -31,6 +31,6 @@ h2,
 h3,
 h4,
 h5 {
-  font-family: var(--headings-font);
+  font-family: var(--body-font);
   font-weight: 600;
 }

@@ -4,12 +4,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
-const AdminOrderVerifyPage = ({params}) => {
+const AdminOrderVerifyPage = async ({params}) => {
     const array = [];
     for(let i = 0; i < 30; i++){
         array.push(i);
     }
-    const orderNo = params.order;
+    const { order: orderNo } = await params;
   return (
     <div className='my-5 space-y-2 flex flex-col justify-center items-center'>
       <p>Click on a product to change its status</p>

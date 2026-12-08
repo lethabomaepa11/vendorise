@@ -30,7 +30,7 @@ const Product = () => {
                 <Spoiler maxHeight={100} showLabel="Show more" hideLabel="Hide">{product.description}</Spoiler>
             </Card>
             <div className='flex gap-3'>
-                <AddToCartBtn product={product}/>
+                <AddToCartBtn product={{ ...product, id: "lll", unitCents: Math.round(product.price * 100) }}/>
                 <div className='w-2/5'>
                 <Button fullWidth variant="subtle"><FavoriteBorderOutlined/></Button>
                 </div>

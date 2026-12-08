@@ -12,7 +12,7 @@ const LoadingProducts = () => {
       if(scroll > 0){
         //scrolled down
         const sticky = document.getElementById("sticky");
-        sticky.style.position = "fixed";
+        if (!sticky) return; sticky.style.position = "fixed";
         sticky.style.top = "0";
         console.log(scroll)
       }
@@ -25,7 +25,7 @@ const LoadingProducts = () => {
   return(
     <>
     
-      <Skeleton height={100} mb={xl}/>
+      <Skeleton height={100} mb="xl"/>
       <Divider/>
     <div className="flex flex-col w-full overflow-hidden">
     <Skeleton height={10} mt={6}/>

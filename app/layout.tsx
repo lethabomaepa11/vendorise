@@ -6,7 +6,7 @@ import Header from "@/app/components/Header";
 import CartProvider from "@/app/hooks/CartContext";
 import AuthProvider from "@/app/hooks/AuthContext";
 import LoadingUI from "@/app/components/LoadingUI";
-import { Open_Sans, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import {
   ColorSchemeScript,
   createTheme,
@@ -93,14 +93,10 @@ const theme = createTheme({
     },
   },
 });
-const bodyFont = Open_Sans({
-  subsets: ["latin"],
+const bodyFont = localFont({
+  src: "./fonts/GeistVF.woff",
+  weight: "100 900",
   variable: "--body-font",
-});
-
-const headingsFont = Montserrat({
-  subsets: ["latin"],
-  variable: "--headings-font",
 });
 export default function RootLayout({
   children,
@@ -113,7 +109,7 @@ export default function RootLayout({
         <ColorSchemeScript />
       </head>
       <body
-        className={`${bodyFont.variable} ${headingsFont.variable} antialiased`}
+        className={`${bodyFont.variable} antialiased`}
       >
         <MantineProvider theme={theme}>
           <Notifications />
